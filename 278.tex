@@ -1,0 +1,344 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[inner=26mm,outer=26mm,top=27mm,bottom=28mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,xcolor,fancyhdr,microtype,hyperref,enumitem}
+\definecolor{ink}{HTML}{172C3C}
+\definecolor{accent}{HTML}{04645D}
+\definecolor{dim}{HTML}{4B6070}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\newtheorem{remark}[thm]{Remark}
+\setlist{itemsep=3pt,topsep=5pt,parsep=0pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{dim}ERD\H OS PROBLEM \#\problemid}
+\fancyhead[R]{\small\sffamily\color{dim}\runningtitle}
+\fancyfoot[L]{\small\color{dim}J. Rusakiewicz\enspace$\cdot$\enspace Research draft\enspace$\cdot$\enspace December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\topmatter}[2]{%
+\thispagestyle{fancy}
+\begin{flushleft}
+{\sffamily\bfseries\Large\color{ink}#1\par}
+\vspace{8pt}
+{\sffamily\color{accent}Juan Rusakiewicz\quad\textnormal{\small with AI assistance, as described below}\par}
+\end{flushleft}
+\vspace{3pt}
+\noindent\textbf{Abstract.} #2\par\medskip}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\providecommand{\abs}[1]{\lvert#1\rvert}
+\providecommand{\set}[1]{\{#1\}}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{1.2em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=9000\clubpenalty=9000
+\raggedbottom
+\newcommand{\problemid}{278}
+\newcommand{\runningtitle}{Covered densities and their maximum}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\sigs}{\mathcal S}
+\newcommand{\subfam}{\mathcal F}
+\hypersetup{pdftitle={The distribution and maximum of covered densities for prescribed moduli},pdfauthor={Juan Rusakiewicz}}
+\begin{document}
+\topmatter{The distribution and maximum of covered densities\\[2pt] for prescribed moduli}{%
+We give a formula for the number of residue choices producing each possible covered density. A single evaluation gives the maximum in Erd\H os problem \#278. The formula uses least common multiples of forest products and a sum over families of subsets. It requires no decision about which intersection graphs are realizable. We also prove a comparison theorem for cylinders in finite products. This yields an algorithm recovering optimal residues in \(\exp(O(r^{3/2}\sqrt{\log r}))\operatorname{poly}(b)\) bit operations for \(r\) moduli of total bit length \(b\). The exponent is sharp for the number of inclusion-minimal intersection graphs. Lean proofs cover the formula, the natural-density statement and the union comparison.}
+
+\section{An arithmetic answer}\label{intro}
+For a list \(n_1,\ldots,n_r\) of positive integers, let \(M(n)\) be the largest natural density of a union of one residue class modulo each \(n_i\). Erd\H os and Graham \cite[p.~28]{EG} ask for the least density missed, \(1-M(n)\), and ask whether equal residues give the worst coverage. We allow repeated moduli throughout. Write
+\[
+ V=[r],\qquad L=\lcm_{i\in V} n_i,\qquad P=\prod_{i\in V}n_i,\qquad
+ g_{ij}=\gcd(n_i,n_j).
+\]
+Let \(E=\{ij:i<j,\ g_{ij}>1\}\). For a nonempty \(S\subseteq V\), write \(E(S)\) for the edges of \(E\) within \(S\). Set
+\[
+ \sigs=2^V\setminus\{\varnothing\},\qquad
+ c_S=(-1)^{|S|+1}\frac{L}{\lcm_{i\in S} n_i},\qquad
+ H_\subfam=\bigcup_{S\in\subfam} E(S).
+\]
+For \(H\subseteq E\) define the following positive integer, with the empty forest contributing 1,
+\begin{equation}\label{forest}
+ D(H)=\lcm_{\substack{F\subseteq H\\ F\text{ is a forest}}}
+      \ \prod_{ij\in F}g_{ij}.
+\end{equation}
+All vertices are retained, including the isolated ones. The formula uses only these data.
+\begin{thm}\label{main}
+Define
+\begin{equation}\label{formula}
+ Z_n(X)=\sum_{\subfam\subseteq\sigs}
+          \frac{P}{D(H_\subfam)}
+          \prod_{S\in\subfam}(X^{c_S}-1).
+\end{equation}
+This Laurent expression is a polynomial with nonnegative integer coefficients. Its \(X^k\) coefficient counts the tuples \(0\le a_i<n_i\) covering exactly \(k\) positions per period \(L\). In particular, with \(B=P+1\),
+\begin{equation}\label{answer}
+ \boxed{\quad M(n)=\frac{\deg Z_n}{L}
+             =\frac{1}{L}\left\lfloor\log_B Z_n(B)\right\rfloor .\quad}
+\end{equation}
+\end{thm}
+
+The variables in \eqref{formula} range over subsets of the index set and their families. Neither the residues nor a test of graph feasibility occurs in the expression. Its leading coefficient counts optimizers, and \([X^L]Z_n\) counts covers. We give two ways to avoid literal expansion. Section~\ref{compute} evaluates the entire distribution with two Boolean transforms. Sections~\ref{compare}--\ref{sharp} give a faster method for the maximum and a witness.
+
+\paragraph{Example.}
+For \((2,6,10)\) we have \(L=30\) and
+\[
+ Z_n(X)=30(X^{15}+X^{18}+X^{20}+X^{22}).
+\]
+The three parities are either equal or split with one specified index alone. Each of the four possibilities has 30 preimages. For the split isolating the first index, the two other classes meet in one point per period, so the union has \(15+5+3-1=22\) points. This recovers \(M=11/15\), with 30 attaining tuples.
+
+\paragraph{Relation to previous work.}
+Rogers' minimum theorem appears in Halberstam and Roth \cite{HR}. Simpson \cite{Simpson} proved the corresponding inequality independently. See also Tao \cite{Tao}. For the maximum, Cambie \cite{Cambie} exhibits balancing problems even for simple families and discusses complexity obstructions. Onishi \cite[Theorem 1.1]{Onishi} gives a maximization over feasible intersection graphs, an integer programming model, and a \(2^{O(r^2)}\operatorname{poly}(b)\) algorithm recovering optimal residues. Schroeder \cite[Theorems A--E and 7.1]{Schroeder} gives, among other results, an optimality theorem for coprime-disjoint choices, a finite state formula, structural algorithms and hardness results. The coprime-disjoint density identity appears in Adenwalla \cite[Lemma 2.1]{Adenwalla}.
+
+Here the arithmetic expression computes every coefficient, without an optimization step. The comparison theorem applies to any nested pair of attainable intersection graphs. It gives the earlier coprime-disjoint conclusion as a special case. We will also count the minimal graphs up to the order of the exponent. The scalar in \eqref{answer} may have very many bits. The formula entails no claim of polynomial-time evaluation.
+
+\section{Forced coincidences}
+Choose the \(a_i\) independently, uniformly modulo \(n_i\). Say a pair \(ij\) meets if
+\[
+ a_i\equiv a_j\pmod{g_{ij}}.
+\]
+By the generalized Chinese remainder theorem, this is equivalent to intersection of the two classes. A family indexed by \(S\) has nonempty intersection exactly when all its pairs meet. In that case it is one class modulo \(\lcm_{i\in S} n_i\). Pairs outside \(E\) always meet.
+
+\begin{lem}\label{prob}
+The probability that every pair in \(H\) meets is \(D(H)^{-1}\).
+\end{lem}
+\begin{proof}
+For a prime \(p\) and \(t\ge1\), put \(H_{p,t}=\{ij\in H:p^t\mid g_{ij}\}\). Write \(c(K)\) for the number of components of \((V,K)\), including isolates. At digit \(t\) in base \(p\), counted from the units digit as 1, all participating digits are independent and uniform. A component on \(s\) vertices costs a factor \(p^{-(s-1)}\) to make its digits equal. Absent digits occur only at isolates. Independence over primes and digit positions gives probability
+\begin{equation}\label{digits}
+ \prod_p p^{-\sum_{t\ge1}(r-c(H_{p,t}))}.
+\end{equation}
+For a forest \(F\subseteq H\), the \(p\)-valuation of its product is
+\(\sum_t |F\cap H_{p,t}|\), at most \(\sum_t (r-c(H_{p,t}))\). Add the edges of \(H\) in decreasing order of \(v_p(g_{ij})\), skipping those that would create a cycle. After processing the edges of valuation at least \(t\) we have a spanning forest of \(H_{p,t}\). Thus this one forest attains every summand for \(p\). The least common multiple permits a different forest for each prime. This proves \eqref{digits} equals \(1/D(H)\).
+\end{proof}
+
+The conditions in the lemma are also the congruence equations defining an integer generalized spline on an edge-labeled graph. For related module and determinant methods see \cite{AS,FS}. The digit count above is self-contained.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let \(W(a)\) be the number of positions covered modulo \(L\), and \(I_S(a)\) the indicator of common intersection for \(S\). Inclusion-exclusion gives \(W(a)=\sum_{S\in\sigs}c_S I_S(a)\). In the Laurent polynomial ring,
+\[
+ X^{W(a)}=\prod_{S\in\sigs}\bigl(1+(X^{c_S}-1)I_S(a)\bigr).
+\]
+Expand and sum over all \(P\) tuples. The coefficient multiplying the product indexed by \(\subfam\) is exactly the number meeting every pair in \(H_\subfam\), which is \(P/D(H_\subfam)\) by Lemma~\ref{prob}. This yields \eqref{formula} and proves all the claims about its coefficients, including cancellation of negative powers.
+
+For \(N=qL+s\), \(0\le s<L\), the count below \(N\) equals \(qW(a)\) plus a remainder between 0 and \(s\). The natural density is therefore \(W(a)/L\). Finally if \(d=\deg Z_n\), then \(B^d\le Z_n(B)\le P B^d<B^{d+1}\), since \(Z_n(1)=P\).
+\end{proof}
+
+The full-word convention, which gives each \(a_i\) all \(L\) choices modulo \(L\), multiplies the polynomial by \(L^r/P\). Its radix is \(L^r+1\). This is the normalization in the formal proof. One can also read off the minimum from the least exponent with a nonzero coefficient.
+
+
+\section{Computing the distribution}\label{compute}
+There are two simple reductions of the arithmetic cost. First, \(D(H)\) can be computed without factoring or listing forests. Maintain the following table for the graph processed so far,
+\[
+ s_{uv}=\lcm_{\pi:u\leadsto v}\ \gcd_{e\in\pi}g_e
+ \quad(u\ne v),\qquad s_{uu}=0.
+\]
+Use 1 for disconnected pairs. Thus \(p^t\mid s_{uv}\) means connectivity at threshold \((p,t)\). On adding edge \(uv\) of label \(g\), multiply the current index by
+\[
+  \frac{g}{\gcd(g,s_{uv})}.
+\]
+Indeed the new edge merges two components at exactly the thresholds dividing \(g\) but not \(s_{uv}\). Initialize the index to 1. Update all off-diagonal entries simultaneously by
+\[
+ s'_{ij}=\lcm\bigl(s_{ij},\ \gcd(s_{iu},g,s_{vj}),\
+                                  \gcd(s_{iv},g,s_{uj})\bigr).
+\]
+This follows at each threshold by considering a simple path that uses the new edge in either direction. All off-diagonal entries divide \(L\) and every intermediate index divides \(P\).
+
+Second, put \(m=|E|\). The exact number of tuples having precisely the additional meetings \(G\subseteq E\) is
+\begin{equation}\label{mobius}
+ A(G)=\sum_{H\supseteq G}(-1)^{|H|-|G|}\frac{P}{D(H)}.
+\end{equation}
+Indeed \(\sum_{G\supseteq H}A(G)=P/D(H)\). Invert on the Boolean lattice. Define
+\[
+ w(G)=\sum_{\substack{S\in\sigs\\ E(S)\subseteq G}}c_S,
+ \qquad
+ Z_n(X)=\sum_{G\subseteq E} A(G)X^{w(G)} .
+\]
+The graph formula for the size of one union is familiar from \cite{Onishi,Schroeder}. Here the multipliers \(A(G)\) are explicit even for graphs that cannot occur. Only \(w(G)\) with \(A(G)>0\) need lie in \([0,L]\).
+
+\begin{prop}\label{algalls}
+The nonzero coefficients of \(Z_n\), with their exponents in binary, can be computed in \((2^r+2^m)\operatorname{poly}(b)\) bit operations without integer factorization.
+\end{prop}
+\begin{proof}
+Compute each \(D(H)\) by the table above. Obtain all \(A(G)\) by superset M\"obius inversion. Accumulate \(c_S\) at mask \(E(S)\), then apply the subset zeta transform to obtain all \(w(G)\). Both transforms take \(O((1+m)2^m)\) arithmetic operations by processing one edge at a time. Combine counts for equal exponents by sorting. The intermediate counts and signed volumes have \(O(b+m+r)\) bits, using the crude bounds \(2^mP\) and \(2^rL\). This gives the stated bit bound.
+\end{proof}
+
+\section{Deleting meetings and comparing multiplicities}\label{compare}
+A cylinder \(C_i(a)\) in a finite product \(\Omega=\prod_{j\in J}D_j\) specifies one letter \(a_{ij}\) at each coordinate of a support \(S_i\subseteq J\), leaving all other coordinates free. Keep the alphabets and supports fixed. Let \(G(a)\) be the graph on the indices in which two vertices are adjacent exactly when their cylinders meet. Write \(A_a(x)=\{i:x\in C_i(a)\}\).
+
+\begin{thm}\label{rank}
+Suppose \(G(a)\subseteq G(b)\). Give each index a vector \(u_i\) in a common finite-dimensional rational vector space. Then
+\begin{equation}\label{rankineq}
+ \sum_{x\in\Omega}\dim\langle u_i:i\in A_a(x)\rangle
+ \ \ge\
+ \sum_{y\in\Omega}\dim\langle u_i:i\in A_b(y)\rangle .
+\end{equation}
+In particular, for every integer \(h\ge1\),
+\begin{equation}\label{truncated}
+ \sum_x\min(h,|A_a(x)|)\ \ge\ \sum_y\min(h,|A_b(y)|).
+\end{equation}
+Taking \(h=1\) compares the union sizes.
+\end{thm}
+\begin{proof}
+Work over \(\Q(t)\). Identify the space with basis \(e_x\) for \(x\in\Omega\) with the tensor product of the coordinate spaces, so \(e_x=\bigotimes_j e_{x_j}\). For \(j\in S_i\) put \(v_{ij}(t)=(1-t)e_{a_{ij}}+t e_{b_{ij}}\). Define \(U_i(t)\) by taking the line spanned by \(v_{ij}(t)\) on \(S_i\), and the whole coordinate space elsewhere, then taking the tensor product.
+
+For each \(x\), construct a vector \(F(t)e_x\) coordinate by coordinate. If some \(i\in A_a(x)\) fixes \(j\), use \(v_{ij}(t)\). All such \(i\) specify the same letter at \(a\), and also at \(b\) by the graph hypothesis. If no such \(i\) exists, use \(e_{x_j}\). Tensor these factors. This defines a polynomial matrix with \(F(0)=1\), hence invertible over \(\Q(t)\). For every \(i\),
+\[
+ F(t)\langle e_x:x\in C_i(a)\rangle=U_i(t).
+\]
+The construction gives containment. The two spaces each have dimension \(\prod_{j\notin S_i}|D_j|\).
+
+Consequently \(\sum_i u_i\otimes U_i(t)\) has dimension equal to the left side of \eqref{rankineq}, by applying the identity on the first factor and \(F(t)\) on the second. Use the polynomial spanning columns formed by the \(u_i\), the vectors \(v_{ij}(t)\) on the fixed coordinates and all choices of standard basis vectors on the free coordinates. At \(t=1\) their span has dimension equal to the right side. A minor nonzero at 1 is nonzero over \(\Q(t)\), which proves the inequality. The choice \(u_i=(1,z_i,\dots,z_i^{h-1})\) for distinct rational \(z_i\) proves \eqref{truncated} by the Vandermonde determinant.
+\end{proof}
+
+Both multiplicity lists have the same total sum. Thus the list for \(b\) majorizes the one for \(a\), by the equivalent inequalities for the positive parts \((|A|-h)_+\). If an edge is added, the sum of squares strictly increases, since every nonempty pair intersection has size fixed by the supports. The union alone need not change strictly.
+
+\paragraph{The integral proof in Lean.}
+For union size, the formal argument avoids rational functions. Put
+\[
+ R(x,y)=\bigotimes_j (3 e_{x_j}-2e_{y_j}).
+\]
+Any family with distinct left ends is linearly independent over \(\Q\), by reduction of the corresponding minor modulo 2. Distinct right ends suffice by reduction modulo 3. Choose \(\beta(x)\) satisfying at \(b\) all constraints that hold at \(a\) at \(x\), possible by pairwise agreement. For a fixed \(i\), the \(|C_i(a)|\) rows \(R(x,\beta(x))\) for \(x\in C_i(a)\) span the product subspace with fixed factors \(3e_{a_{ij}}-2e_{b_{ij}}\) and arbitrary free factors. They belong to that space, are independent, and its dimension is \(|C_i(a)|\). For each \(y\) in the second union choose one covering \(i\) and any \(x\in C_i(a)\). Then \(R(x,y)\) belongs to this span. These rows have distinct right ends, so their number is at most the size of the first union.
+
+\begin{cor}\label{monotone}
+For prescribed moduli, if all pairs meeting for \(a\) also meet for \(b\), then the density for \(a\) is at least that for \(b\). Equal residues give the minimum. Whenever it is possible to separate every pair in \(E\), any such choice gives the maximum.
+\end{cor}
+\begin{proof}
+Identify the residues modulo \(L\) with their prime-power digits by the Chinese remainder theorem. The support of class \(i\) consists of positions \((p,t)\) with \(1\le t\le v_p(n_i)\). Apply Theorem~\ref{rank}. Equal residues realize the complete graph, and separating all pairs in \(E\) realizes the least possible graph.
+\end{proof}
+
+
+\section{Compression and recovery of an optimizer}\label{computeopt}
+Call an attainable meeting graph \emph{minimal} if it has no strictly smaller attainable graph under edge inclusion. By Corollary~\ref{monotone}, some optimizer has a minimal graph. We generate a list containing every minimal graph, with a choice of residues realizing each listed graph. Here and below \(r\ge2\).
+
+\begin{thm}\label{algorithm}
+A list as above, and hence the exact value and attaining residues, can be computed without a factorization oracle in
+\[
+  \exp\bigl(O(r^{3/2}\sqrt{\log r})\bigr)\operatorname{poly}(b)
+\]
+bit operations. The number of minimal graphs is at most \(\exp(O(r^{3/2}\sqrt{\log r}))\).
+\end{thm}
+
+First remove all prime powers with base \(p\le r\) by trial division, leaving cofactors \(m_i\). Specify \(a_i\equiv i\pmod{m_i}\). If \(\gcd(m_i,m_k)>1\), it exceeds \(r\) and cannot divide \(i-k\). This removes every such pair and creates no meetings, since the remaining cofactors are coprime to all the small prime factors. Similarly, if at most \(p\) moduli contain a given prime \(p\), we may separate all its users at the first digit. These steps preserve every minimal graph: starting from a realization, they can only remove edges.
+
+Fix a cutoff \(2\le T\le r\). Temporarily leave aside all remaining primes \(p\le T\). For \(T<p\le r\), call the digit of vertex \(i\) at level \(t\le v_p(n_i)\) a cell \((i,p,t)\), with capacity \(d_p=\lfloor(p-1)/2\rfloor\). Initially all these cells are free.
+
+\begin{lem}\label{freeze}
+One can mark at most \(O(r^2/T)\) cells, using only the incidence data, so that the following holds for \emph{every} labeling of the marked cells. All pairs sharing a digit with at least one endpoint free can simultaneously be separated, without changing any marked cell. Pairs already separated in the preliminary steps can be ignored. The marking and completion take polynomial time in \(b\).
+\end{lem}
+\begin{proof}
+A pending pair makes one unit demand if it has any shared digit with a free endpoint. Its options are all free endpoint cells of all such digits. Try assigning demands to their options within capacity. If this fails, the capacitated form of Hall's theorem gives a set of demands \(U\) whose option set \(N(U)\) has total capacity less than \(|U|\). Mark every cell in \(N(U)\), remove them as options and repeat. All demands of \(U\) disappear permanently. Therefore the sum of capacities marked during the entire process is at most \(\binom r2\). Since \(d_p\ge T/2\) for the primes under consideration, this proves the size bound. Both assignment and a deficient set on failure are found by integral bipartite flow, or by following alternating paths from an unmatched demand.
+
+At termination consider one digit \((p,t)\). Form the graph of demands assigned at that digit, orienting each edge from the endpoint whose cell pays for it. Marked vertices have outdegree zero. Every free vertex has outdegree at most \(d_p\). For any nonempty set \(U'\) of free vertices the number of internal edges plus edges from \(U'\) to marked vertices is at most \(d_p|U'|\). Thus the sum of degrees on \(U'\) in the subgraph induced by \(U'\) and the marked vertices is at most \(2d_p|U'|\). Some free vertex has degree at most \(p-1\). Peel such vertices and reinsert them in reverse order, choosing an unused neighboring color from the \(p\) letters. This extends the prescribed labels. Doing this separately at every digit fulfills all demands. There are at most \(\binom r2\) failed iterations and the digit data have polynomial size.
+\end{proof}
+
+Enumerate the marked digits with their actual values. For each labeling keep one completion as in Lemma~\ref{freeze}. The matching leaves the small primes unrestricted. To see why this suffices, start with a realization of a minimal graph and keep all its marked and small digits. Every pair still having a free shared cell now separates, and every pair without one retains its status. The new graph is a subgraph of the old one and so is identical.
+
+\begin{lem}\label{prefix}
+For one prime \(p\le T\), all possible meeting patterns of its users are represented by at most \((2r+1)^r\) prefix forests. Representatives can be generated with polynomial work per node of the enumeration tree, irrespective of the numerical size of the prime powers.
+\end{lem}
+\begin{proof}
+Read each residue at \(p\) from its least significant digit. The user of depth \(e=v_p(n_i)>0\) specifies an endpoint word of length \(e\). Two users agree at their shared digits just when one word is a prefix of the other. Process users by increasing depth, breaking ties by index. Keep a root for the empty word and one node for each distinct occupied endpoint. A new endpoint either coincides with a node of the same depth or has a closest shorter occupied prefix, possibly the root. There are at most \(2r+1\) options.
+
+To realize the choices, use the usual base-\(p\) subintervals of \([0,1)\). A child of depth \(e\) takes length \(p^{-e}\) inside its parent. Pack siblings from left to right, rejecting an insertion only if it does not fit. All prior children are at most as deep as the new one, so the next start position is a multiple of \(p^{-e}\). The original words of any realizable pattern have pairwise disjoint sibling intervals, hence the same total length fits in this order. Packing is entirely in integers after scaling by \(p^{\max_i v_p(n_i)}\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{algorithm}]
+Use the two lemmas independently and combine the residues by the Chinese remainder theorem. Replacing the small words by representatives preserves the agreement pattern at each small prime. All minimal graphs therefore occur. The logarithm of the number of candidates is at most
+\[
+ O\left(r\pi(T)\log r+\frac{r^2}{T}\log r\right)
+ =
+ O\left(\frac{rT\log r}{\log T}+\frac{r^2\log r}{T}\right).
+\]
+Choose \(T\asymp\sqrt{r\log r}\). The prefix enumeration tree has branching at most \(2r+1\) and depth at most \(r\) per prime, so the same exponential bound applies to internal nodes up to polynomial factors. Each candidate can be scored by inclusion-exclusion in \(2^r\operatorname{poly}(b)\) bit operations. The prime counting estimate used here is already implied by Chebyshev's bound. Comparing exact integer counts and retaining one witness finishes the proof.
+\end{proof}
+
+\section{Sharp counting bounds}\label{sharp}
+We distinguish the work of listing all minimal graphs from the work of finding a single optimizer. We give counting lower bounds only.
+
+\begin{thm}\label{sharpmin}
+For all sufficiently large \(r\), there exist \(r\) distinct squarefree moduli of polynomial bit length with \(\exp(\Omega(r^{3/2}\sqrt{\log r}))\) minimal meeting graphs.
+\end{thm}
+\begin{proof}
+Let \(z=c\sqrt{r\log r}\) for a sufficiently small fixed \(c>0\). For every prime \(p\le z\), take a group of \(p\) indices, called its anchors, with modulus \(p\) times a private prime. Set \(Q=\prod_{p\le z}p\). Give the remaining \(s=r-\sum_{p\le z}p\) indices modulus \(Q\) times a private prime. All private primes are distinct and exceed \(z\). They may be chosen among the first \(r\) primes after \(z\). We have \(s\ge r/2\) since \(\sum_{p\le z}p=O(z^2/\log z)\), and \(\log Q=\Theta(z)\), by Chebyshev's estimates.
+
+At prime \(p\), make the \(p\) anchors take different residues. Give the other \(s\) indices distinct words modulo \(Q\). They are mutually disjoint. Each meets precisely one anchor per group, and all meetings between different anchor groups are forced by coprimality. In any attainable subgraph the anchors in each group remain mutually disjoint, hence still occupy all \(p\) letters. Each remaining vertex must consequently retain its one neighbor in every group. This proves minimality.
+
+Fixing the labeling of the anchors, the incidences with them recover every word. The number of distinct graphs obtained is at least
+\[
+ Q(Q-1)\cdots(Q-s+1)\ \ge\ (Q/2)^s
+\]
+for large \(r\). Taking logarithms proves the bound.
+\end{proof}
+
+\begin{thm}\label{allvolumes}
+The greatest possible number of distinct covered densities on \(r\) moduli is \(2^{\binom r2}\). Distinct moduli of polynomial bit length suffice. Moreover, after allowing prime powers, the minimal graphs of Theorem~\ref{sharpmin} can be made to have pairwise distinct densities.
+\end{thm}
+\begin{proof}
+The upper bound follows from the clique formula. For the lower bound first give each pair \(ij\) its own prime, included in precisely those two moduli. By the Chinese remainder theorem all decisions whether each pair meets can be prescribed independently. It remains to separate the numerical values even in the presence of higher intersections.
+
+Here is a common argument for both constructions. For Theorem~\ref{sharpmin} temporarily remove the private primes. Write \(a_i\) for the remaining factors in either construction, and let \(Q\ge2\) bound all pair gcds, all primes used, and \(r\) new distinct private primes \(q_i\). Here \(a_i\le Q^r\), and we may take \(\log Q\) polynomial in \(r\). Number vertices from 0 to \(r-1\). Let
+\[
+ s_i=2r^2 i+i^2,\quad S=\max_i s_i,\quad h=2S+r+5,\quad B=8Q^3 .
+\]
+The sums \(s_i+s_j\) for \(i<j\) are distinct. Reduction modulo \(2r^2\) gives \(i^2+j^2\), and the quotient gives \(i+j\), determining the pair. Multiply \(a_i\) by the least power of \(q_i\) for which the new modulus \(n_i\) satisfies
+\[
+ B^{h+s_i}\le n_i<Q B^{h+s_i}.
+\]
+All pair gcds are unchanged. Each nonempty pair intersection has weight \(g_{ij}/(n_i n_j)\) in the density. In order of increasing pair sums these weights decrease by factors at least \(B/Q^3=8\).
+
+For any triple the least common multiple is at least the product of its moduli divided by the product of its three pair gcds, by taking valuations. Thus the absolute contribution of all terms of order at least three to a difference of two densities is bounded by \(2^r Q^3 B^{-3h}\). This is less than a quarter of \(Q^{-2}B^{-2h-2S}\), a lower bound for the smallest pair weight. In the difference between two distinct graphs, the largest changed pair weight dominates the geometric tail of the other changed pairs and this higher-order error. The densities are distinct. The bit lengths are \(O((h+S)\log B)\) per modulus, as required.
+\end{proof}
+
+
+\section{Verification and scope}\label{reproduce}
+The accompanying Lean 4 project uses Mathlib v4.34.1. Here are the principal statements, in namespace \code{Erdos278}.
+
+\begin{description}[leftmargin=4mm,style=nextline]
+\item[\code{period\_spectrum} and \code{erdos\_278\_max}.]
+The value of the arithmetic sum at each nonzero rational equals the generating sum over all tuples modulo \(L\). The expression \code{answer n} is the greatest real number occurring as the natural density for any integer residue choice. The existence of the limit for each choice is part of the conclusion.
+\item[\code{count\_allowed} and \code{spectrum\_eq\_sum}.]
+The formal expression uses \(\prod_{p,t}p^{c(H_{p,t})}\), equivalently \(L^r/D(H)\), as the number of simultaneous choices of full words. Components are the classes of the equivalence relation generated by the digit equalities. The passage to the forest expression \eqref{forest} is proved in Lemma~\ref{prob}.
+\item[\code{union\_mono\_of\_pairs}, \code{density\_mono\_of\_pairs} and \code{aligned\_le}.]
+The union comparison holds for arbitrary finite alphabets and supports, then for residue classes and their densities. This gives another proof of the classical minimum.
+\end{description}
+
+The general vector comparison, forest reformulation, complexity and sharp counting results are proved on paper. The Python programs are separate implementations using integer and rational arithmetic. The tests compare the transformed formula and reconstructed optimizers with direct enumeration for all 715 multisets of up to four moduli from 1 through 9, including the empty list.
+
+As a larger check, consider the two rows of moduli and residues below.
+\[
+ \begin{array}{c|rrrrrrrrrr}
+ i&1&2&3&4&5&6&7&8&9&10\\\hline
+ n_i&6&10&14&15&21&22&26&33&35&39\\
+ a_i&0&5&7&1&8&5&6&29&2&22
+ \end{array}
+\]
+These classes cover \(16030\) of the \(30030\) positions. The compressed enumeration attains \(229/429\) with 656 representatives. An independent count in one period fixes distinct letters at \(5,7,11,13\), possible by Corollary~\ref{monotone} and relabeling. At each of 2 and 3 there are five users. After translation, \(2^4 3^4=1296\) assignments suffice for this check.
+
+\paragraph{Reproduction.}
+See the \href{https://github.com/jrusakie/erdos-278}{source repository} for the dependency manifest, the exact verification commands and the examples. The verification script checks the axiom lists and replays the project modules with Lean's kernel.
+
+\paragraph{Disclosure.}
+This is AI-assisted research submitted for review. OpenAI Codex (GPT-6) developed the arguments, wrote the formal proofs, examples and manuscript, and ran the checks under the author's direction. The formal checks do not address novelty or the historical interpretation of what constitutes a formula for the maximum.
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{Adenwalla} S. Adenwalla, \emph{A question of Erd\H os and Graham on covering systems}, Integers 26 (2026), A52. \href{https://arxiv.org/abs/2501.15170}{arXiv:2501.15170}.
+\bibitem{AS} S. Alt{\i}nok and S. Sar{\i}o\u{g}lan, \emph{Flow-up bases for generalized spline modules on arbitrary graphs}. \href{https://arxiv.org/abs/1902.03756}{arXiv:1902.03756}.
+\bibitem{Cambie} S. Cambie, \emph{Proving it is impossible} (Erd\H os problem \#278), version 2, 2026. \href{https://arxiv.org/abs/2508.18270}{arXiv:2508.18270}.
+\bibitem{EG} P. Erd\H os and R. L. Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique 28, Geneva, 1980. See also T. F. Bloom, \href{https://www.erdosproblems.com/278}{Erd\H os problem \#278}.
+\bibitem{FS} S. Fi\c{s}ekci and S. Sar{\i}o\u{g}lan, \emph{Basis condition for generalized spline modules}. \href{https://arxiv.org/abs/2301.12529}{arXiv:2301.12529}.
+\bibitem{HR} H. Halberstam and K. F. Roth, \emph{Sequences}, vol.~I, Clarendon Press, 1966, pp.~242--244.
+\bibitem{Onishi} Y. Onishi, \emph{Exact optimization of congruence-class unions}, version 1.2, 11 September 2026. \href{https://github.com/yoshiyoyoyo44/erdos278/releases/tag/v1.2}{Paper and Lean companion}.
+\bibitem{Schroeder} M. Schroeder, \emph{Erd\H os problem 278: Formulas and complexity of maximum covered density}, version 1, September 2026. \href{https://doi.org/10.5281/zenodo.22874487}{doi:10.5281/zenodo.22874487}.
+\bibitem{Simpson} R. J. Simpson, \emph{Exact coverings of the integers by arithmetic progressions}, Discrete Math. 59 (1986), 181--190. \href{https://doi.org/10.1016/0012-365X(86)90079-8}{doi:10.1016/0012-365X(86)90079-8}.
+\bibitem{Tao} T. Tao, \href{https://terrytao.wordpress.com/2026/01/19/rogers-theorem-on-sieving/}{\emph{Rogers' theorem on sieving}}, What's New, 19 January 2026.
+\end{thebibliography}
+\end{document}
