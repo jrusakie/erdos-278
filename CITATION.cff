@@ -3,7 +3,7 @@ message: "Please cite this research draft by the revision you use."
 title: "The distribution and maximum of covered densities for prescribed moduli"
 abstract: "An arithmetic formula counts all covered densities. The maximum, the existence of the natural densities, and a comparison theorem under inclusion of meeting graphs are formalized in Lean. Also includes a compressed optimization algorithm and sharp counting results. Prepared with AI assistance."
 authors:
-  - family-names: Rusakiewicz
+  - family-names: Rusakiewicz Serna
     given-names: Juan
     alias: jrusakie
 date-released: "2026-12-22"
