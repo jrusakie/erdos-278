@@ -7,27 +7,78 @@ permissions:
 
 jobs:
   verify:
-    name: Build, audit and replay
+    name: "278 · ${{ matrix.check }}"
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [Standalone, Frontier]
     env:
-      LEAN_NUM_THREADS: "1"
+      LEAN_NUM_THREADS: "2"
+      LEAN_ABORT_ON_PANIC: "1"
     steps:
       - name: Check out the selected revision
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-
-      - name: Check both arithmetic evaluations and the compressed optimizer
-        run: python3 -m unittest discover -s experiments -v
-      - name: Build project and audit the axiom dependencies
-        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
-        with:
-          lake-package-directory: lean
-          build: "true"
-          axiom-audit: "true"
-          axiom-audit-root: Erdos278
-          axiom-audit-allow: propext,Classical.choice,Quot.sound
-
-      - name: Print the conclusions, check axioms and replay the local modules
-        run: bash verify.sh
+          fetch-depth: 0
+      - name: Match the published submission and both archives
+        run: |
+          git diff --exit-code 79cca65ca69556c4f91bce973fbd1b493d2dc17f HEAD -- revision descargas
+          (cd revision && sha256sum --quiet -c SHA256SUMS)
+          (cd descargas && sha256sum --quiet -c SHA256SUMS)
+          unzip -q descargas/Erdos278-core.zip
+          (cd Erdos278-core && sha256sum --quiet -c SHA256SUMS)
+          cmp Erdos278-core/Proof278.lean revision/demo/Proof278.lean
+          python3 -B revision/demo/compact.py
+          df -h .
+      - name: Install elan and the pinned Lean toolchain
+        working-directory: revision/paquete/lean
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+      - name: Prove both answers and recover residues from the single file
+        if: matrix.check == 'Standalone'
+        working-directory: Erdos278-core
+        shell: bash
+        run: |
+          lake exe cache get
+          lake build Proof278
+          lake env lean Proof278.lean | tee "$RUNNER_TEMP/axioms"
+          test "$(grep -c 'depends on axioms\|does not depend on any axioms' "$RUNNER_TEMP/axioms")" -eq 11
+          grep 'depends on axioms\|does not depend on any axioms' "$RUNNER_TEMP/axioms" > "$RUNNER_TEMP/observed"
+          diff -u - "$RUNNER_TEMP/observed" <<'EXPECTED'
+          'Frontier.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.erdos_278.parts.i.answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.residues_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.erdos_278_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.erdos_278.parts.i' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'Erdos278.erdos_278_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'FCQuestion.candidate_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'FCQuestion.candidate_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'FCQuestion.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+          'FCQuestion.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+          EXPECTED
+          lake env leanchecker -v Proof278 2>&1 | tee "$RUNNER_TEMP/replay"
+          grep -F 'replaying Proof278' "$RUNNER_TEMP/replay"
+      - name: Build all candidate modules, audit statements and axioms, replay the kernel and check negative controls
+        if: matrix.check == 'Frontier'
+        working-directory: revision/paquete
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/fresh278"
+          trap 'find "$work/logs" -name "*.log" -printf "%T@ %p\n" | sort -nr | head -3 | cut -d" " -f2- | xargs -r tail -n 25 | cut -c1-400' ERR
+          python3 -B verify.py --work "$work"
+          python3 - "$work/receipt.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          assert r['modules'] == 524 and r['roots'] == 3467
+          assert r['inputs_sha256'] == '1fd47f616a41272d89d868dcfbe9d55d1db04de0cf54b4a619f951b238a544fd'
+          print({k:r[k] for k in ('primary','witness','axioms','modules','roots','empty_kernel','inputs_sha256')})
+          PY
+      - name: Report checked scope
+        run: |
+          echo "Verified ${{ matrix.check }} for the unchanged submission 79cca65ca69556c4f91bce973fbd1b493d2dc17f. Lean 4.34.1. Optional legacy, upstream and Nanoda comparisons are separate local checks." >> "$GITHUB_STEP_SUMMARY"
