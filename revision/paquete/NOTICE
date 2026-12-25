@@ -1,0 +1,89 @@
+Maximum coverage by prescribed residue classes
+Local research copy, December 2026
+
+Purpose and provenance
+----------------------
+
+Juan Rusakiewicz set the research question and criteria, provided his earlier
+submission and project materials, identified the outstanding review objection
+and requested an independent mathematical and formal audit. OpenAI Codex
+(GPT-6) developed the present arguments and proofs in this session, prepared
+the Lean, Python and TeX, consulted sources and ran the local checks. The
+earlier submission also disclosed assistance from OpenAI Codex. There is no
+claim of independent human expert review, priority or acceptance.
+
+The previous work is J. Rusakiewicz, The distribution and maximum of covered
+densities for prescribed moduli, commit
+cb4b2f8711f63874ebcec43d283d5d67a4368ec8
+https://github.com/jrusakie/erdos-278/tree/cb4b2f8711f63874ebcec43d283d5d67a4368ec8
+The density argument in Frontier/Statement.lean adapts the block calculation
+in that project's Density.lean. The attainable meeting graph comparison and
+the two-prime specialization in Frontier/Compact are based on its Section 4
+and Monotone.lean. Here the factorization uses recursive shared coordinates.
+The order of the exponent for the column search was already stated and
+argued in Section 5. Frontier/Peel instead formalizes a proof by charging
+ordered separations and using aligned intervals. The sharp leading term
+for the number of different densities in Frontier/Range refines the
+construction using short and long rows. The circuit arguments use the
+classical finite blocker relation of Edmonds and Fulkerson. The covering
+design bounds needed for the two prefix quantifiers are proved directly.
+The manuscript distinguishes these width bounds from the noncoprime-graph
+parameter in Schroeder's Theorem 12.3.
+The prior Lean tree is separate and is used only with the legacy option.
+This copy includes a comparison lemma and pin list. No general license for
+the prior project is assumed.
+
+Earlier internal project work on residue representatives, digit profiles,
+the path relaxation, compatibility, weighted selectors and oscillating
+families is acknowledged, including work filed under problems 278 and 1189.
+The verification tools adapt the project's earlier checks for problem 1167,
+especially its closure replay, source audit, bridge and export procedures.
+No logs from that project serve as verification of this one.
+
+The common-residue lower bound is attributed to C. A. Rogers, communicated
+to H. Halberstam and K. F. Roth. See also R. J. Simpson, Lemma 2.3 (1986).
+The manuscript identifies the qualification concerning its proof. The
+binary lifting used for distinct continuations draws on M. Schroeder,
+Lemma 9.6. Prior work of S. Cambie, Y. Onishi, M. Schroeder, K. O'Bryant,
+AItoBit, Z. W. Sun and others is cited in the accompanying manuscript.
+The protected packing argument is adapted from P. Balister, B. Bollobas,
+R. Morris, J. Sahasrabudhe and M. Tiba, arXiv:1811.03547v1, Theorem 10.1.
+The prime-pair family used to count forced patterns draws on Section 6
+of the previous paper. The same section inspired the construction with
+short and long rows in Frontier/Abundant and Frontier/Scale. The explicit
+prime estimates used there have elementary proofs included in the project.
+The Chebyshev estimates refer to the 1852 memoir identified in the
+bibliography. The bit-cost argument for a variant of the frequency rule
+uses polynomial-time rational linear programming (Khachiyan, see also
+Aspvall and Stone). The verification proves the correctness of a finite
+elimination algorithm, with no dependency on that running-time theorem.
+
+Formal Conjectures
+------------------
+
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0. See spec/LICENSE.apache-2.0.
+
+spec/278.lean.txt is an unmodified specification snapshot from
+https://github.com/google-deepmind/formal-conjectures/blob/5f2098d5aa4410777edbbc2d49b5b8671eec7835/FormalConjectures/ErdosProblems/278.lean
+SHA-256 17998028c5089c207c23c12c17e0aedd306202a2469459c51377e7597c01ab24
+
+Changes to excerpts are identified in the project. Frontier/Statement.lean
+reproduces the predicates with different imports. Frontier/Maximum.lean
+and Frontier/Minimum.lean instantiate the two question statements with
+proofs. Interface.lean and checks/bridge.py extract predicate and statement
+forms, abstract the answer and check definitional equalities. Category
+attributes and the reference proofs are omitted. During the optional
+cross-check the candidate namespaces are renamed in an isolated work
+directory. The original placeholders remain only in the reference input
+and the external dependency used for the type comparison.
+
+Terms
+-----
+
+This deposit is a private review draft. No additional public license,
+permission to publish, or change of terms for the other materials is
+granted by this notice. Third-party rights and licenses remain in force.
+Mathlib, Lean, the optional lean4export and Nanoda tools and their build
+dependencies are obtained separately. This package contains no compiled
+dependency or external proof library.

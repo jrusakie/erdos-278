@@ -1,0 +1,417 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[inner=24mm,outer=24mm,top=24mm,bottom=25mm,headheight=15pt,headsep=9mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,lmodern,xcolor,fancyhdr,microtype,booktabs,hyperref}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{teal}{HTML}{06675E}
+\definecolor{grey}{HTML}{485E70}
+\definecolor{mist}{HTML}{EAF5F2}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={A maximum rule for prescribed residue classes},
+ pdfauthor={Juan Rusakiewicz Serna},pdfsubject={Erdos problem 278}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{grey}ERD\H OS PROBLEM \#278}
+\fancyhead[R]{\small\sffamily\color{grey}\running}
+\fancyfoot[L]{\footnotesize\sffamily\color{grey}Private research draft\enspace /\enspace December 2026\enspace /\enspace AI assistance disclosed on the last page}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\running}{Short proof}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.3pt plus 0.6pt minus 0.4pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\head}[3]{\clearpage\renewcommand{\running}{#1}\pdfbookmark[1]{#2}{#3}\label{#3}%
+  {\sffamily\bfseries\fontsize{19}{23}\selectfont\color{ink}#2\par}\vspace{2pt}}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\claim}[2]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent
+  \colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \textbf{\sffamily\color{teal}#1}\quad#2}}\par\endgroup}
+\newcommand{\lnk}[1]{\texttt{\fontsize{9}{11}\selectfont\detokenize{#1}}}
+\newcommand{\lean}[1]{\vfill\noindent\textcolor{grey}{\footnotesize\sffamily Lean\quad #1}\par}
+\newcommand{\QED}{\hfill\(\square\)}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\br}[1]{\mathbf1_{\{#1\}}}
+\newcommand{\cl}[1]{[#1]}
+\newcommand{\res}[2]{#1\bmod #2}
+\newcommand{\M}{\mathcal M}
+\newcommand{\T}{\mathcal T}
+\newcommand{\V}{\mathcal V}
+\newcommand{\J}{\mathcal J}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\tail}{\preccurlyeq}
+\newcommand{\pge}[1]{p.\,\pageref{#1}}
+\newcommand{\refentry}[2]{\par\noindent\hangindent=1.55em\hangafter=1\makebox[1.55em][l]{\textcolor{teal}{\textbf{#1}}}#2\par}
+\begin{document}
+\pdfbookmark[1]{The rule}{r1}
+{\sffamily\bfseries\fontsize{22}{25}\selectfont\color{ink}A maximum rule for prescribed\\residue classes\par}
+{\setlength{\parskip}{0pt}
+{\sffamily\bfseries\color{ink}Juan Rusakiewicz Serna}\hfill
+{\sffamily\small\href{https://orcid.org/0009-0005-3830-8689}{ORCID\enspace 0009-0005-3830-8689}}\par
+{\small\itshape Independent Researcher, Spain\par
+\href{mailto:juan@rusakiewicz.com}{juan@rusakiewicz.com}\par}}
+\vspace{2pt}
+Given a finite set of positive moduli, choose one integer label per row to maximize the density of their union. The rule below uses gcds, lcms and integer tables. It bounds every placement and returns labels attaining the bound. Pages 1--3 prove both answers.
+
+\claim{Maximum}{Write $[n]=\{0,\dots,n-1\}$. Arrange the rows in any binary tree. The period of a block is the lcm of its rows, with empty lcm $1$. Give each block the divisor
+\[
+        d=\gcd(\text{period of block},\,\text{period of complement}).
+\]
+Each table entry counts points missed by the block in one period, separately for each residue in $[d]$. Keep one whole placement with this vector. The root has one scalar $H$. For overall period $L$ the answer is
+\(\boldsymbol{M=1-H/L}\). The root placement attains it.}
+
+\lead{Start.}For a row $n$ try labels $a\in[d]$ and enter the vector
+$v_z=n/d-\br{z=a}$. For an empty block use $(1)$.
+
+\lead{Join.}Let the children have divisors $e,f$. For each pair of their vectors $v,w$, take both placements together. With $m=\lcm(e,f)$ enter
+\[
+          h_z=\sum_{\substack{t\in[m]\\t\equiv z\bmod d}}
+                       v_{t\bmod e}\,w_{t\bmod f}\qquad(z\in[d]).                 \tag{1}
+\]
+\lead{Delete.}At every node keep one copy of each minimal vector in coordinatewise order. One smaller vector must work in \emph{all} the coordinates at once.
+
+\lead{Why pairwise choices fail.}For $(2,6,10)$ any two classes can be disjoint, but three disjoint classes would need three parities. Join $6,10$ first. Both divisors are $2$, and the parent divisor is $2$. The vectors $(2,3),(3,2)$ for $6$ and $(4,5),(5,4)$ for $10$ yield
+\[
+                     (8,15),\quad (10,12),\quad (12,10),\quad (15,8).
+\]
+Row $2$ leaves one entire parity. Thus at least eight holes remain. Labels $(0,1,1)$ take the last vector and leave its odd entry. The maximum is $22/30$.
+
+\lead{What changes after review 6jgjjf.}The bound comes from substituting a whole block in every exterior. The proof never asks how many placements have a given density. Pages 5--10 show the saving, including a direct product formula when $2^{b/2-o(b)}$ different densities occur in $b$ bits. Pages 11--15 give an independent general rule using sparse comparisons and exact tests of compatibility.
+\lean{\lnk{Erdos278.erdos_278.parts.i}\quad \lnk{Erdos278.erdos_278_witness}\quad \lnk{Frontier.First.result}}
+
+\head{Short proof}{The upper bound and the witness}{r2}
+Call a point missed by every row a hole. At a block of period $P$, the \emph{profile} of a placement counts its holes in $[P]$ by their remainders modulo $d$. For exterior period $E$ and exterior hole set $F\subseteq[E]$, a profile $v$ gives precisely
+\[
+                           \sum_{x\in F}v_{x\bmod d}                            \tag{2}
+\]
+joint holes. Indeed a pair of interior and exterior points lifts uniquely to one point in $[\lcm(P,E)]$ just when the two agree modulo $d$. This is the Chinese remainder theorem (CRT) for two general moduli.
+
+\lead{Why the product in (1) is exact.}Write $\wedge,\vee$ for gcd and lcm. If the child periods are $p,q$, and the period outside the parent is $E$, put $g=p\wedge q$. Then
+\[
+ \begin{aligned}
+ d&=(p\vee q)\wedge E,\qquad
+ e=p\wedge(q\vee E),\qquad f=q\wedge(p\vee E),\\
+ e\vee f&=g\vee d=m,\qquad p\wedge m=e,\qquad q\wedge m=f.
+ \end{aligned}
+\]
+Check the identities one prime at a time by taking minima and maxima of exponents. For fixed $t\in[m]$, any two child points congruent to $t$ modulo $e,f$ respectively agree modulo $g$. Their unique lift to $[p\vee q]$ agrees with $t$ modulo $e\vee f=m$. The reverse map reduces the lift modulo $p,q$. Both points must be holes, giving the product. Summing the disjoint fibres with a given remainder modulo $d$ proves (1).
+
+\claim{Invariant}{Every entry is the profile of its stored placement. For every placement of the block some entry is at most its profile in every coordinate.}
+
+For one row the removed point can lie in any one fibre. This proves both assertions there, and the empty case is immediate. At a join the stored placements have disjoint row sets, so their union realizes (1). For a proposed placement take one entry below each child profile by induction. All summands in (1) are monotone on nonnegative entries. Their joined vector is below the proposed profile. Every vector of a finite table has a minimal vector below it, so both assertions survive deletion.
+
+At the root $d=1$ the order is total. The invariant proves nonemptiness, a universal lower bound $H$ on holes and equality for the stored labels. The latter even satisfy
+\[
+                  0\le a_i<\gcd\big(n_i,\lcm_{j\ne i} n_j\big)
+\]
+by the leaf rule. Neither a per-coordinate change of witness nor a consistent assignment of separate pairwise optima has been assumed.\QED
+\lean{\lnk{Frontier.fibre_product}\quad \lnk{combine_exact}\quad \lnk{sound}\quad \lnk{complete}\quad \lnk{certificate}\quad \lnk{witness_reduced}}
+
+\head{Short proof}{Which limit, and why equal residues minimize}{r3}
+For fixed integer labels $a$ let $C$ count the covered points in $[L]$. Reducing each label modulo its row leaves its class unchanged. For $N=uL+r$, $0\le r<L$, the count in $[N]$ lies in $[uC,uC+r]$ with both endpoints allowed. Its ratio to $N>0$ differs from $C/L$ by at most $L/N$. Thus the limit $\delta(a)$ exists for every $a$ and equals $C/L$. Translation gives the same estimate on any interval of length $N$.
+
+Take the index set to be the elements of the given finite set $A$ and $n_i=i$. The bound on page 2 holds for \emph{each} $a:A\to\Z$, and equality holds for the computed labels. This identifies the greatest attainable limit in the question of Google DeepMind's \emph{Formal Conjectures}. At $A=\varnothing$, $H=L=1$ and $M=0$. A modulus $1$ gives $H=0$. A single row gives $M=1/n$. Coprime rows give $H=\prod_i(n_i-1)$ by CRT.
+
+\claim{Minimum, after C. A. Rogers}{For any finite indexed family of positive moduli, including repetitions, and every $c\in\Z$,
+\[
+       \delta(a)\ \ge\ \delta(0)=\delta(i\mapsto c)=
+          \sum_{\varnothing\ne S\subseteq I}
+          \frac{(-1)^{|S|+1}}{\lcm_{i\in S} n_i}.
+\]}
+
+\lead{Proof.}By CRT, a point of $[L]$ is a tuple of words, one in base $p$ of length $v_p(L)$ for every prime $p\mid L$. A row fixes the low $v_p(n_i)$ digits of each such word. The labels of a row may be chosen by assigning those digits independently.
+
+Take one digit position and fix all the other point digits. Among the rows agreeing with these other digits, a row that ignores the chosen position covers the entire fibre. Otherwise each agreeing row selects one of its letters. Giving all rows using this position the corresponding digit of $c$ leaves the set of agreeing rows unchanged and can only reduce the number of selected letters. This one change works on every fibre.
+
+Repeat over the finitely many positions. The resulting labels are the reductions of $c$. Translating by $-c$ gives the same count at zero, where a nonempty intersection consists of the multiples of its lcm. Inclusion--exclusion proves the formula.\QED
+
+Rogers' result is reported in Halberstam and Roth, \emph{Sequences}, vol.~I (1966), pp.~242--244. See the references on page \pageref{r9}. Simpson's Lemma 2.3 states the explicit bound. The proof here uses actual placements throughout. The long paper, pp.~85--86, examines the issue of changing pair indicators one at a time.
+\lean{\lnk{Frontier.limits}\quad \lnk{pack_iff}\quad \lnk{common_le}\quad \lnk{Erdos278.erdos_278_min}}
+
+\head{Testing the proof}{The obstruction in period 72}{r4}
+\begin{center}
+\begin{tabular}{@{}cllr@{}}
+\toprule
+ & Moduli & Attaining labels & $H$\\ \midrule
+$A$ & $3,4,6,8,12,18$ & $2,3,0,1,4,16$ & $10$\\
+$B$ & $3,4,6,8,9,12,18,24,36,72$ & $1,1,0,3,8,3,14,23,20,2$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The displayed placements can be checked in one period. The sole hole for $B$ is $38$. The interesting direction is that every placement leaves at least as many holes.
+
+\lead{An invalid shortcut.}Think of $[72]$ as $[9]\times[8]$. On each slice selected by its ternary part, allow a row to remove an arbitrary set of the correct binary size. Rows $4,8$ can leave five points per slice and row $3$ leaves two branches of three slices. In $A$ put $6,12$ in different branches to leave one and three points per slice respectively. Row $18$ can empty one of the larger slices, apparently leaving just nine points. In $B$ use $6,24$ to empty one branch, $12$ to leave three points per slice in the other, then $9$, $18$, and $36,72$ on three separate slices. This predicts a full cover.
+
+The first unsupported step is allowing those binary removals. On every slice where a row is active it must use the same residue modulo the binary factor. Even on a single slice a prescribed number of surviving points need not fit in that residue.
+
+\lead{The repair.}Let $V$ be the free points modulo $8$ after rows $4,8$. Its parity counts $w_0,w_1$ are at most four, with total at least five. Lift to $24$ and apply $3$. Exactly $2|V|$ points remain, $2w_b$ of parity $b$. Row $6$ can remove at most $w_b$ of its parity and $12$ at most $\min(2,w_b)$ of its own. Write $U$ for the remaining set. Thus $|U|\ge4$.
+
+If $|U|=4$, then $|V|=5$ and the removals were four and two. The initial split was $4+1$ and both removals used the larger side. Each parity now has two points.
+
+A row $n$ with $\lcm(24,n)=72$ removes from the lift exactly the number of old points matching its residue modulo $\gcd(24,n)$. Thus $A$ leaves at least $3|U|-4$ for $|U|\ge5$, and at least $12-2$ otherwise. For $B$ apply $24$ first, leaving $h\ge3$ points. The last rows $9,18,36,72$ can then remove at most $h,h,2,1$ respectively from $3h$. If $h\ge4$, this leaves at least one. If $h=3$, then $|U|=4$, so the second removal is at most two and $9-3-2-2-1=1$ remains.
+
+\lead{Even sorting loses information.}Fix the $4,8$ labels to $(0,1)$ or $(0,2)$. Their profiles modulo $4$ are permutations of $(0,1,2,2)$. In the first case $w_b\le3$, giving at least $3(10-3-2)-3=12$ holes in $A$, attained at $(0,0,1,1,2,5)$. The second allows ten, at $(0,0,1,2,5,5)$. Sorting erased the parity constraint.
+\lean{\lnk{Frontier.Parity.certified_A}\quad \lnk{certified_B}\quad \lnk{different_even_after_reoptimization}}
+
+\head{What the rule saves}{An infinite family with short tables}{r5}
+\lead{One extra multiple.}If a block of period $P$ has minimum $k$ holes and $P\mid n$, adjoining row $n$ gives minimum $\max(0,(n/P)k-1)$. Each hole has $n/P$ lifts and one can erase any one lift. In particular a divisibility chain, including powers of a single prime, gives $H=\max(0,L-\sum_i L/n_i)$.
+
+\claim{One-hole principle}{Suppose a block of period $D$ has minimum one hole. Adjoin any rows $n_i$ such that $\gcd(n_i,n_j)\mid D$ for every distinct pair of new indices. With $e_i=\gcd(n_i,D)$ and $b_i=n_i/e_i$ the new minimum is
+\[
+                               H=\prod_i(b_i-1).
+\]
+At divisor $D$ the combined table has at most $D$ records.}
+
+\lead{Proof.}At each addition the gcd of the new row with the period so far equals $e_i$ by distributivity. Therefore every hole above an old base point $y\in[D]$ has $b_i$ lifts, of which exactly one is removed if $a_i\equiv y\bmod e_i$ and none otherwise. Some original hole $y$ exists, so it contributes at least the displayed product. Translate an optimal original placement to leave just $y$ and give every new row that label. This realizes the bound with all other entries zero. For any placement, one of these $D$ profiles is coordinatewise below it.
+
+Every minimal attainable vector occurs in the table by the invariant. Conversely if a strictly smaller attainable vector existed below a retained one, there would be a strictly smaller retained vector as well. This proves the width assertion.\QED
+
+\lead{Many attainable values.}Use $D=6\cdot2^h$ and the rows $2,3$ followed by $6\cdot2^j$ for $0\le j\le h$. The first two leave two points modulo $6$. Each subsequent step leaves just one at its own period. Adjoin $2D$ rows $Dp_i$ with distinct primes $p_i>3$. Each can be aimed at the single hole or elsewhere. Varying the set aimed at it gives $2^{2D}$ distinct densities. Equality of two such densities would imply equality of the products of $(p_i-1)/p_i$ after cancelling common factors. The two remaining denominators are coprime. Their common value would be an integer, impossible if either product is nonempty.
+
+\lead{Cost.}In increasing order, every accumulated table from row $6$ onwards has width at most $D$ until the scalar root. Each new leaf has at most $D$ records. The moduli $m$ in (1) are at most $D$. Pairing, addition and pairwise pruning thus take polynomially many operations in the input length, on integers of at most the input length in bits up to a constant. Store two child pointers per record. There are $O(D)$ nodes, each requiring at most $D^2$ pairs, $D$ products per pair and $D^5$ coordinate comparisons. In general the widths can grow exponentially even at divisor two.
+\lean{\lnk{Frontier.one_hole_extension}\quad \lnk{Family.distinct_counts}\quad \lnk{Family.separation}\quad \lnk{Barrier.sharp}}
+
+\head{A closed answer}{Which intersections must be accepted?}{r6}
+A stronger separation is possible. The following recognizable inputs admit a product formula, although there may be exponentially many distinct answers even on inclusion-minimal meeting graphs. Here two rows are adjacent when their chosen classes meet. A graph is minimal if no other placement removes an edge without adding one.
+
+\lead{The data.}Take at least two pairwise coprime integers $q>1$ in a set $D$ and put $d=\prod_{q\in D}q$. Use one group $C_q$ of $q$ short rows $q r_j$ per $q$, and a set $T$ of $m\ge2$ long rows $d r_i$. Assume the private factors $r_i>1$ are pairwise coprime and, for simplicity, prime to $d$. Put $\rho_i=1-1/r_i$. In $C_q$ let $w_q$ have largest $r_j$. Suppose
+\[
+           \rho_j<\rho_{w_q}\prod_{i\in T}\rho_i
+                 \qquad(q\in D,\quad j\in C_q\setminus\{w_q\}).                \tag{3}
+\]
+
+\claim{Forced optimum}{Give $w_q$ and the long rows label zero. Give the other rows in each $C_q$ the labels $1,\ldots,q-1$ in order of increasing private factor. Then
+\[
+  \boxed{\displaystyle 1-M=
+     \prod_{q\in D}\left(1-\frac1q\sum_{j\in C_q}\frac1{r_j}\right)
+     -\frac1d\prod_{q\in D}\rho_{w_q}\left(1-\prod_{i\in T}\rho_i\right).}       \tag{4}
+\]
+All and only placements with this meeting graph attain the maximum.}
+
+\lead{Proof.}At fixed $x\in[d]$ the fraction of lifts left free equals the product of $\rho_i$ for the rows whose low labels match $x$ modulo $q$ or $d$, as appropriate. The private coordinates are independent by CRT. In particular every placement has positive hole density.
+
+Fix $j$ in (3). Suppose another row $i$ using $q$ shares its letter. Move this other row to a letter unused by the $q-1$ rows on the left of (3), keeping all its other coordinates. Compare paired low words with all other letters fixed. The saving from the moving row is $1/r_i$ times the free fraction without it. Users of other short groups contribute equally at both words. Among the remaining users of $q$ the old product is at most $\rho_j$, while the new product is at least the right side of (3). The move strictly improves coverage, since the affected set of words is nonempty and the destination has the same size as the original set.
+
+Hence the $q-1$ rows must be isolated at that coordinate, forcing every other user onto its last letter. An optimum exists by finiteness. Its graph is fixed, and the proposed placement has this graph. Averaging the short factors separates over $q$ and the long rows change just the one shared word. This gives (4). A meeting graph determines coverage since in every subfamily pairwise agreement suffices for CRT and a nonempty intersection has density the reciprocal of its lcm.\QED
+\lean{\lnk{Frontier.Anchor.improve}\quad \lnk{classify}\quad \lnk{Anchor.maximum}\quad \lnk{Frontier.Abundant.correct}}
+
+\head{A closed answer}{Why listing even the minimal graphs is costly}{r7}
+The maximum of the pairwise gcds recovers $d$, attained by two long rows. The multiples of $d$ are exactly the long rows. The remaining gcds with $d$ recover the groups $C_q$. This also gives a recognition procedure by checking the assumptions on page 6. All tests, label ranks and products in (4) take polynomial time in input bits, with no factorization. Denominators can be kept as products of the input factors.
+
+Let the short private factors be at most $U$ and suppose
+\[
+                  r_i>\max(mU^2,U^{2|D|})\quad(i\in T).                         \tag{5}
+\]
+This implies (3). Indeed $\rho_{w_q}-\rho_j\ge U^{-2}$ and $1-\prod_{i\in T}\rho_i\le\sum_{i\in T}1/r_i<U^{-2}$.
+
+\lead{Minimal graphs.}Keep the short labels of page 6. Give long rows arbitrary words $x_i\in[d]$. A long row has one neighbour in each group $C_q$, which determines its letter there. These are $d^m$ different graphs. In any attainable subgraph the $q$ short rows still have distinct letters, so the long rows cannot lose those neighbours. Two long rows meet precisely when they have the same neighbour in each group. All edges across different short groups are mandatory. Thus every graph obtained is minimal even allowing the short rows to move.
+
+\lead{Distinct counts.}Restrict to injections of the long rows into $[d]$. Write $P$ and $R$ for the products of short and long private factors respectively. For $x\in[d]$ let $S_x$ be its matching short rows, one per group, and put
+\[
+           F(x)=P A_x/B_x,\qquad A_x=\prod_{j\in S_x}(r_j-1),
+                 \quad B_x=\prod_{j\in S_x}r_j .
+\]
+This integer determines $x$. Indeed equality for two words gives equal products of $\rho_j$. Cancel common factors and use the coprime-denominator argument on page 5. The matching sets coincide and determine the word by CRT.
+
+The hole count for an injection is
+\[
+              R\sum_{x\in[d]} F(x)-\sum_{i\in T}(R/r_i)F(x_i).
+\]
+Reducing modulo $r_i$ recovers $F(x_i)$ modulo $r_i$. If two injections give the same total, clear denominators and cancel the invertible $P$. The cross-products $A_{x_i}B_{y_i}$ and $A_{y_i}B_{x_i}$ are congruent and at most $U^{2|D|}<r_i$. Thus they are equal, and $x_i=y_i$ for every $i$. We obtain at least $(d)_m=d(d-1)\cdots(d-m+1)$ distinct densities on minimal graphs.\QED
+
+\lead{Example.}Use $10,22,21,39,51,600018,600114$. Here $d=6$, $D=\{2,3\}$, $U=17$, and the two long private factors are $100003,100019$. The labels $1,0,1,2,0,0,0$ attain $M=1\,147\,967\,062\,070\,690/5\,106\,223\,151\,099\,070$. The construction gives $36$ minimal graphs and at least $30$ different densities.
+\lean{\lnk{Frontier.Abundant.read_off}\quad \lnk{minimal}\quad \lnk{antichain}\quad \lnk{decode}\quad \lnk{number_densities}}
+
+\head{A closed answer}{An exponential gap in the input length}{r8}
+\claim{Separation}{For every $r\ge2^{24}$ there are $r$ distinct squarefree moduli of total binary length $b$ with $r^3\ell\le16b^2$ and $b^2\le20r^3\ell$, where $\ell=\lfloor\log_2 r\rfloor$. Formula (4) gives the maximum, strictly below one, yet at least $2^{b/80}$ different densities occur on minimal graphs.}
+
+\lead{A supply of primes.}For $k\ge8$, set $t=2^k$, $J=kt$, $B(k)=16Jt$. There are at least $t$ primes in $(t,16J]$. Take $n$ the least power of two greater than $4J$. Then $2n\le16J\le t^2$ and
+\[
+                     2^n<\binom{2n}{n}\le(2n)^{\pi(2n)}.
+\]
+The lower bound follows from the product of $(n+i)/i$ for $1\le i\le n$. For the upper bound each prime power in the factorization is at most $2n$, since each power of a prime up to $2n$ contributes at most one to its exponent in the factorial quotient. Hence $2k\pi(2n)>4J$, so removing the primes up to $t$ leaves enough.
+
+\lead{Construction.}Choose the largest $k$ with $2B(k)\le r$. Since $2B(8)=2^{24}$ and $B(k+1)\le8B(k)$,
+\[
+                 2B(k)\le r\le16B(k)\le2^{4k}.
+\]
+For $D$ choose $t$ primes in $(t,16J]$. Then $2^J\le d\le 2^{2J}$. At most $B(k)$ rows are short, leaving $m\ge r/2$ long rows. Use the same prime bound with $4k$ and $16J$ to choose distinct private primes for short and long rows respectively in
+\[
+                 (2^{4k},2^{8k}]\qquad\text{and}\qquad(2^{16J},2^{32J}].
+\]
+The intervals suffice, are disjoint and avoid $D$. Take $U=2^{8k}$. Both $U^{2t}=2^{16J}$ and $mU^2\le2^{20k}\le2^{16J}$ verify (5).
+
+\lead{Length.}Counting each modulus $n_i$ as $1+\lfloor\log_2 n_i\rfloor$ bits gives
+\[
+                   8Jr\le16Jm\le b\le35Jr\le70Jm.
+\]
+Since $2k\le\ell\le4k$, we have $64J^2\le r\ell\le1024J^2$. These bounds give the stated estimates for $b^2$. Finally $m\le2^{4k}\le2^{J-1}$, so $(d)_m\ge2^{(J-1)m}\ge2^{b/80}$. Apply page 7.\QED
+
+This lower bound concerns algorithms listing the distinct values or the minimal graphs individually. It imposes no such cost on computing the maximum alone. It uses a family inspired by the earlier submission, \S6.
+\lean{\lnk{Frontier.Barrier.many}\quad \lnk{Scale.construct}\quad \lnk{Scale.Design.many_values}\quad \lnk{Scale.separation}}
+
+\head{A stronger compression}{When the exterior can change its labels}{r9a}
+Even an exact simplification of each side can fail at a join. For rows $2$ and $6$, each alone may keep just its label zero up to translation. Freezing both zeros leaves three holes in six. Labels $0,1$ leave two. Here is a rule that permits such deletions and still joins witnesses. The rule on page 1 already works without this refinement.
+
+\lead{One map for the entire comparison.}At a cut $d$ a tag is $(e,a)$ with $e\mid d$, $a\in[e]$. A test $T$ is a set of tags. It charges a profile $v$ the sum of $v_y$ over $y\in[d]$ missing every class in $T$. A set $U$ of retained profiles suffices for $v$ if, for every finite list of tests, one can choose $u\in U$ and replace each tag $(e,a)$ by $(e,\phi(e,a))$ so the new total charge on $u$ is at most the old total on $v$. Use one replacement per tag across the whole list. Repetitions give integer weights. Replacing once more composes these maps.
+
+\lead{Why the test applies.}For exterior period $Q$ divisible by $d$, split the CRT digits into the low digits giving the remainder $y$ modulo $d$ and the remaining digits $z$. A row $n\mid Q$ requires a low tag of modulus $e=\gcd(n,d)$ and a condition on $z$. For each high word $z$ take the test of tags of all rows passing their high condition. The sum of charges is (2) with the exterior counted at $Q$ when $\gcd(P,Q)=d$. For sample comparisons one may count in a common multiple of the active periods, so long as this gcd condition holds. Changing the low tags keeps the high digits and gives one actual label per exterior row. This works even for many samples with different active subsets of those rows. Concatenate their lists of tests.
+
+\claim{Join}{Suppose each child list suffices for every placement of its block. Pair their retained placements, allowing one simultaneous change to the left labels as exterior rows of the right child. The resulting list suffices at the parent.}
+
+\lead{Proof.}Fix parent tests and a parent placement. Treat the tags as virtual rows at the parent, one per tag, active in the samples that use it. Their free counts against the block add to the total charge. For child periods $p,q$ take the left child first, using exterior period $\lcm(q,d)$, where $d$ is the parent divisor. Substitution gives one retained left placement, a changed right placement and new virtual labels without increasing the total. Substitute on the right, with exterior period $\lcm(p,d)$. The right placement is now retained and the left has undergone exactly one allowed change. The final virtual labels define a single map of the parent tags, proving the claim.\QED
+
+The long paper proves that this test is finite and necessary even for continuations by distinct arbitrarily large moduli. It also recovers the labels from numerical lists.
+\lean{\lnk{Frontier.PriceLe.many}\quad \lnk{Supports.join}\quad \lnk{Packing.exact_sets}\quad \lnk{Menu.must}}
+
+
+\head{A sharp separation}{How many densities can there be?}{r10}
+Write $V$ for the number of attainable densities and $V_0$ for the number attained on minimal meeting graphs. Their definition concerns the entire family, without any exterior.
+
+\claim{Sharp exponent}{For all positive moduli, $V_0\le V$ and $V^2\le\prod_i n_i\le2^b$. Already on distinct squarefree inputs with the direct maximum (4) one can have
+\[
+                        2^b\le V_0^2\,2^{9r\lfloor\log_2r\rfloor},
+                  \qquad b=\Theta(r^{3/2}\sqrt{\log r}).
+\]
+Thus $\log_2 V_0/b$ can approach $1/2$.}
+
+\lead{Upper bound.}On a nonempty family the covered count is in $\{1,\ldots,L\}$, and for empty input $V=L=1$. From one placement per value, translating all labels by $0,\ldots,L-1$ gives $VL$ distinct reduced placements. A stabilizing translation must be divisible by every modulus. Hence $V^2\le VL\le\prod_i n_i$.
+
+\lead{Lower bound.}Return to page 8. Keep the short rows. Put $u=\lfloor\log_2d\rfloor$, $\lambda=u+16k$. Select $d\,2^{8k}$ batches of $r$ primes in $(d,2^\lambda]$, all distinct. Indeed $J\le u\le2J$ and $\lambda\le2^{2k}$. By the binomial estimate on page 8,
+\[
+            \lambda\pi(2^\lambda)>2^{\lambda-1}
+             \ge \lambda(d+d\,2^{8k}r)
+\]
+using $d<2^{u+1}$ and $r\le2^{4k}$.
+
+The injective short profile $F$ of page 7 is at most $2^{8kr}$. A pair of different words can collide modulo primes from at most $8kr$ batches, since the product of those primes divides the nonzero difference. For each word mark every batch in which it collides with any other word. There are at most $d^2\,8kr$ marks. Since $2^{8k}\ge16kr$, some batch leaves at least $d/2$ words unmarked.
+
+Use distinct primes from that batch as long private factors. They exceed $d>mU^2$, so (3) still holds. On injections into unmarked words, reduction of the hole count modulo the corresponding private factor recovers each word. This replaces the second inequality in (5). As $m\le d/4$, we obtain $V_0\ge2^{(u-2)m}$. Each long row costs at most $2(u-2)+17k$ bits and each short row at most $17k$. Now $Jr\le b\le5Jr$ and $17k\le9\lfloor\log_2r\rfloor$. Apply the bounds on $J$ from page 8.\QED
+\lean{\lnk{Range.ceiling}\quad\lnk{Range.bundle}\quad\lnk{Range.retain}\quad\lnk{Range.optimal}}
+
+\head{A second route for the reviewer}{An upper bound that supports local deletions}{r11}
+We give a second algorithm for all inputs. It uses a different parameter from (1). When a graph on the rows has small width after certain comparisons have been erased, the whole maximum and a witness can be computed without generating global placements. First we need a comparison between \emph{actual} placements, also used in the earlier paper, \S4.
+
+\claim{Transfer}{If every pair meeting at $a$ also meets at $b$, the union at $a$ is at least as large as at $b$. The conclusion applies simultaneously to every subset of rows.}
+
+\lead{Proof.}Use the Cartesian product of digit alphabets on page 3 for the points of $[L]$. Write $x_u$ for digit $u$ of $x$. To each pair of points $x,y$ associate a vector indexed by points $t$, over the rationals, with entries
+\[
+                R(x,y)_t=\prod_u\big(3\br{x_u=t_u}-2\br{y_u=t_u}\big).
+\]
+Modulo two this is the unit vector at $x$, modulo three the one at $y$. Thus vectors with distinct first coordinates are independent by a nonzero minor. So are vectors with distinct second coordinates.
+
+If $x$ belongs to row $i$ at $a$ and $y$ belongs to the same row at $b$, all factors at digits used by that row are fixed functions of $t$. Remaining coordinates have only $L/n_i$ possible values together. The dimension of the span of all such vectors is at most $L/n_i$.
+
+For each $x$ covered at $a$, choose $Y(x)$ on every corresponding row at $b$. These rows are pairwise compatible, hence jointly compatible by CRT. The vectors $R(x,Y(x))$ are independent. For each row $i$ exactly $L/n_i$ of them arise from its points, so they span the whole space of vectors for that row pair. For every $y$ covered at $b$ choose one row $i$ covering it and any point $x$ on row $i$ at $a$. The vector $R(x,y)$ therefore belongs to the preceding overall span. These vectors for distinct $y$ are independent. Comparing dimensions proves the assertion. Restrict to any subfamily for the last claim.\QED
+
+This argument needs both endpoint placements. Adding formal edges one at a time in an alternating sum can give the wrong inequality on unrealizable intermediate graphs. See the counterexample and repair in the long paper, pp.~85--86.
+\lean{\lnk{Compact.within_span}\quad \lnk{Compact.transport}\quad\lnk{Compact.transfer}\quad\lnk{Masks.counterexample}}
+
+
+\head{A second route for the reviewer}{Erase comparisons, then repair them exactly}{r12}
+Put $g_{ij}=\gcd(n_i,n_j)$. Start with all unordered pairs on $r$ rows. A move at row $i$ with positive stride $s$ examines its current neighbours $j$ for which $g_{ij}\nmid s$. Let $R$ be this set and $c=|R|$. Delete the edges to $R$ if
+\[
+                        0<c<g_{ij}/\gcd(g_{ij},s)\qquad(j\in R).
+\]
+
+\claim{Exact repair}{For the terminal graph $D$ and any provisional labels $a$, there are computable labels $\rho(a)$ meeting on precisely those pairs of $D$ meeting at $a$.}
+
+Undo the moves in reverse order. Add $ts$ to the current label of $i$ for the first $0\le t\le c$ avoiding all neighbours in the recorded $R$. Each forbids at most one trial by the strict inequality. All other surviving comparisons are unchanged since their gcds divide $s$. Induction proves the claim. Reduce at the end. Transfer on page 11 shows that no subfamily loses coverage. For any fixed finite menu, the terminal graph is independent of order. An applicable move could delete edges of a stable subgraph only if it still applied to that subgraph, since its count could only fall.
+
+\lead{The menu.}Let $h=1+\lfloor\log_2 L\rfloor$, $\ell=1+\lfloor\log_2\max(1,r)\rfloor$, $B=\prod_{p\le r}p^h$ over primes. Use $B$ and all $Bp^t/p^h$ for $p\le r$, $0\le t<h$, at every row until stable. The stride $B$ leaves only edge gcds dividing $B$, as an offending quotient would have a prime factor exceeding $r$.
+
+\lead{Small common modulus.}Assume each induced subgraph on $U$ has at most $w|U|$ edges. Then all retained gcds divide
+\[
+                       Q=\prod_{p\le2w}p^k,\qquad k=4w\ell^2 .
+\]
+For $w=0$ there is nothing to check. Fix a prime $p$ on an edge. Let $V_t$ consist of vertices with some incident height $v_p(g_{ij})>t$. At each such vertex, stability of the stride at $t$ gives an incident height $a>t$ with $p^{a-t}$ at most the number of these neighbours. Hence there are at least $p$ of them, so $p\le2w$ by summing degrees. Also $a\le t+\ell$. Each vertex of $V_{t+4w\ell}$ therefore has at least $4w$ distinct neighbours in $V_t$, one per block of $\ell$ heights. Thus $4w|V_{t+4w\ell}|\le2w|V_t|$. After $\ell$ halvings no vertices remain.\QED
+\lean{\lnk{Sieve.exact_lift}\quad\lnk{Sieve.stable}\quad\lnk{Sieve.half}\quad\lnk{Sieve.common}}
+
+\head{A second route for the reviewer}{A scalar per pattern, with a common witness}{r13}
+By page 12 and CRT the covered count after repair is the sum, over nonempty cliques $T$ of $D$, of
+\[
+             (-1)^{|T|+1}\frac{L}{\lcm_{i\in T}n_i}
+                   \br{\text{every pair of }T\text{ meets at }a}.
+\]
+It suffices to maximize this sum since repair never decreases coverage. Evaluate the signed terms only on their indicated rows.
+
+\lead{Bags.}Eliminate vertices in any order, completing the set $U_i$ of later neighbours to a clique at each step. Let $w=\max_i|U_i|$, zero for empty input. Each induced subgraph satisfies the bound of page 12, by charging edges to their earlier endpoint. Make a bag $\{i\}\cup U_i$ for each row and assign it exactly the terms whose first row is $i$. Use only the original cliques of $D$, regardless of added edges.
+
+In reverse order attach each bag to one containing $U_i$, using the bag of its first member or an empty root if $U_i$ is empty. This works since $U_i$ was completed to a clique. Bags containing each row form a connected subtree.
+
+\claim{Rule}{In each bag, two placements match when every pair, even a nonedge, has the same $\gcd(Q,|a_i-a_j|)$. Generate a representative for every pattern as on page 14. Store its local sum plus, for each child, the best entry matching on the overlap. The largest root score equals $LM$.}
+
+\lead{Upper bound.}Each placement matches one entry in every bag. The terms agree, since every edge gcd divides $Q$. The matched entries are compatible on the overlaps. Upwards induction bounds the score.
+
+\lead{Attainment.}After choosing the entries, turn matching into literal agreement. For each prime power of $Q$ and each digit position, group all child rows by the original lower digits in that prime. Within each group, the overlap prescribes a partial bijection of letters to the parent labels, since agreement through this digit and all preceding ones is preserved. Extend to a permutation. Apply it to every row of that group throughout the child subtree. First differences, and hence all edge tests there, survive. Combine by CRT and set the shared rows to the literal parent labels. Connectedness lets us join the children. Induct, then use the exact repair.\QED
+\lean{\lnk{Sieve.counted}\quad\lnk{Bags.complete}\quad\lnk{Bags.sound}\quad\lnk{Erdos278.bag_maximum}\quad\lnk{Erdos278.bag_witness}}
+
+
+\head{A second route for the reviewer}{How to generate the patterns}{r14}
+There are $k$ digits per prime in $Q$. At each prime a pair of rows is characterized by its first differing digit or the fact that none differs. Recording the positions alone leaves a simultaneous realizability problem. The following redundant code avoids it.
+
+\lead{Generator.}For each prime $p\le 2w$ and each ordered pair of rows in a bag of size $m$, choose a position in $\{0,\ldots,k\}$ and a vector in $[2w+1]^m$. Ignore position $k$. At each other position reduce the suggested letters modulo $p$ and take their coordinatewise maximum, zero if none. Use these digits for actual labels by CRT.
+
+For any given labels, record every pair's first differing position and the actual letters of \emph{all} rows there. Use the ignored position for pairs that never differ. Every recorded position is reproduced, and an unrecorded position is constant across the bag after decoding. Hence all first differences are preserved. The generator always produces valid labels, even on arbitrary guesses.
+
+\lead{Cost.}The number of entries per bag before removing duplicates is
+\[
+                   ((k+1)(2w+1)^m)^{m^2\pi(2w)} .
+\]
+Since $k=4w\ell^2$, $m\le w+1$, this is at most $f(w)(r+1)$ for an explicit function of $w$ alone. Indeed $\ell^a\le(a+1)^a2^\ell$ by putting $j=\lfloor\ell/(a+1)\rfloor$, using $\ell\le(a+1)2^j$ and $ja\le\ell$. Now $2^\ell\le2(r+1)$. The long paper gives the constant and the formal binary tree with $2r+1$ nodes, splitting joins and term ownership.
+
+Even comparing all adjacent pairs of lists costs a function of $w$ times a fixed polynomial in the input length. There are at most $2^{w+1}$ terms per bag. All score magnitudes are at most $r2^{w+1}L$. The strides of page 12 have polynomial bit length and there are at most $\binom r2$ deletions. The small primes, digit permutations, CRT and repairs obey the same bit bound. Thus the method is fixed-parameter tractable for the width of the given order, including witness recovery. Lean counts the generated entries. Bit-operation costs are paper arguments.
+
+Taking a disjoint union of triangles in the construction of the long paper, pp.~115--117, gives complete noncoprime interaction but $w=2$, with $3^s$ minimal graphs on $s$ triangles.
+\lean{\lnk{Bags.available}\quad\lnk{Bags.linear_table}\quad\lnk{Bags.ordered}\quad\lnk{Erdos278.bag_bound}}
+
+\head{Testing the separator}{Exactly which endpoint tests are necessary?}{r15}
+Take $(154,442,266,286,646)$ indexed by $0,\ldots,4$. The consecutive gcds around the cycle are two. All others have a prime factor exceeding five, so page 12 leaves the cycle. On $0,1,2$ the labels $(0,3,4)$ separate all pairs. On $0,4,3,2$ the labels $(0,9,6,5)$ do likewise. Thus on the overlap $\{0,2\}$ even the complete meeting graph and every subset density agree. Yet the first path requires equal endpoint parities, the second different ones. Globally at least one cycle edge meets, losing at least $1/92378$ from $\sum_i1/n_i$ by the largest cycle lcm. Labels $(0,3,4,7,9)$ in index order meet just at $3,4$ and attain the bound.
+
+\claim{Exact key}{Let $E$ be the pairs observed in one child subtree and $S$ the pinned rows in its overlap. For distinct $i,j\in S$, take all simple paths $P$ between them in $E$ avoiding other pins. Store the lcm of the path gcds $d(P)=\gcd_{uv\in P}g_{uv}$ for which $a_i\equiv a_j\bmod d(P)$, using $1$ for an empty list. Equal keys are necessary and sufficient for the same set of attainable exact meeting masks on $E$. Even their multiplicities then agree.}
+
+\lead{Proof.}A path passes exactly when its gcd divides the stored lcm. For positive demands $F\subseteq E$, meeting on every edge of $F$ requires all its path tests by transitivity. For sufficiency pin a new vertex, imposing agreement with each old pin modulo the gcd of every path to it with free interiors in $F$. Two such constraints are compatible. Concatenate through the new vertex and erase repeated portions. The remaining path transmits at least the common divisor. CRT supplies the new label. The old tests still hold on remaining paths. Continue to completion.
+
+Thus equal keys give the same feasibility for all positive demands. Conversely requiring just the edges of a single allowed path detects its individual test. To count, for two reduced solutions $x,y$ of the same demands with different pins, the translation $z\mapsto z-x+y$ modulo the individual rows bijects the two solution sets. Subtract counts with an extra required meeting to impose its absence, one pair at a time. This proves the claim.\QED
+
+Numerically these keys give the identical tables on page 13, since each child score depends only on its observed mask. On descent repeat the finer match to guarantee compatible labels. Details and limits are on pp.~110--114 of the long paper.
+\lean{\lnk{Bags.Cycle.compared}\quad\lnk{Paths.exact}\quad\lnk{Paths.coarsest}\quad\lnk{Paths.table_eq}\quad\lnk{Paths.answer}}
+
+
+\head{Checking the answer}{What the formal proof certifies}{r9}
+\lead{Shortest route.}Under \lnk{lean/Frontier/} read \lnk{combine} in \lnk{Arithmetic.lean}, \lnk{prune} in \lnk{Prune.lean} and \lnk{table} in \lnk{Tree.lean}. The induction invariant is proved in \lnk{Correct.lean}. In \lnk{Maximum.lean} the theorem \lnk{certificate} gives one actual count and an upper bound against every integer placement. The public answer uses a decreasing list with the smallest moduli combined first. Only the final scalar is converted to a real density.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Main Lean declaration & Check\\ \midrule
+\lnk{Erdos278.erdos_278.parts.i} & Greatest attainable limit for every positive set\\
+\lnk{Erdos278.erdos_278_witness} & Limit for the computed labels\\
+\lnk{Erdos278.erdos_278_min} & All four clauses for an indexed family\\
+\lnk{Frontier.Abundant.correct} & Value, residues and equality graph\\
+\lnk{Frontier.Range.optimal} & Sharp separation in binary length\\
+\lnk{Erdos278.bag_maximum} & Greatest value by local comparisons\\
+\lnk{Erdos278.bag_witness} & Labels after simultaneous repair\\
+\lnk{Frontier.Paths.exact} & Necessary and sufficient separator tests\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the basic verification use a fresh path outside the package.\par
+\hspace*{1em}\lnk{python3 -B verify.py --work ../fresh278}
+
+The package readme gives cache options, the optional legacy comparison, a second kernel implementation and the separate upstream type check. Lean 4.34.1 with pinned Mathlib checks the proof. A separate Lean 4.36.0 consumer compares the upstream statements. The main proof has no import of the open statements. The bit-operation costs and historical qualifications are paper arguments.
+
+\lead{Further tests of the method.}The long paper gives an exact criterion for deletion against distinct continuations (pp.~18--25), shortest sufficient lists (pp.~41--43), numerical synthesis (pp.~64--72), the column exponent (pp.~88--92) and a maximum-cut reduction (pp.~115--116). No general polynomial time bound is claimed.
+
+\lead{Sources.}Erd\H os and Graham, \href{https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf\#page=30}{\emph{Old and New Problems}, p.~28}, ask the complementary question. See \href{https://github.com/google-deepmind/formal-conjectures/blob/5f2098d5aa4410777edbbc2d49b5b8671eec7835/FormalConjectures/ErdosProblems/278.lean}{Formal Conjectures, file 278}. For Rogers' attribution see \href{https://arxiv.org/pdf/math/0507374\#page=5}{Filaseta et al., p.~5} and \href{https://terrytao.wordpress.com/2026/01/19/rogers-theorem-on-sieving/}{Tao, Theorem 1}. See also \href{https://doi.org/10.1016/0012-365X(86)90079-8}{Simpson, Lemma 2.3}. The long paper compares Cambie, Onishi, Schroeder, O'Bryant and the \href{https://github.com/jrusakie/erdos-278/tree/cb4b2f8711f63874ebcec43d283d5d67a4368ec8}{previous submission} reviewed as \href{https://erdosproblemaday.com/submission/6jgjjf}{6jgjjf}.
+
+\lead{Disclosure.}Juan Rusakiewicz set the task and supplied the earlier submission, notes and review. OpenAI Codex (GPT-6) developed the present proofs, wrote the new code and text, and ran the checks. No independent human review, priority or new verdict is claimed.
+\end{document}

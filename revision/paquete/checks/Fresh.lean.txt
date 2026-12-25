@@ -1,0 +1,157 @@
+-- Generated imports are supplied by verify.py. This program is a consumer.
+-- Method informed by the empty-environment checks of the local #1167 project.
+import Lean.Replay
+
+open Lean
+namespace LocalReplay278
+
+def kind : ConstantInfo → String
+  | .defnInfo _ => "def"
+  | .thmInfo _ => "thm"
+  | .axiomInfo _ => "axiom"
+  | .inductInfo _ => "ind"
+  | .ctorInfo _ => "ctor"
+  | .recInfo _ => "rec"
+  | .quotInfo _ => "quot"
+  | .opaqueInfo _ => "opaque"
+
+def exprRefs (e : Expr) : NameSet := Id.run do
+  let mut used := e.getUsedConstantsAsSet
+  if (e.find? fun | .lit (.natVal _) => true | _ => false).isSome then
+    used := used ++ NameSet.ofList [``Nat, ``Nat.zero, ``Nat.succ]
+  if (e.find? fun | .lit (.strVal _) => true | _ => false).isSome then
+    used := used ++ NameSet.ofList [``String, ``String.ofList, ``Char.ofNat, ``List.nil, ``List.cons]
+  return used
+
+def extra (recs : NameMap NameSet) : ConstantInfo → NameSet
+  | .inductInfo t => (NameSet.ofList (t.all ++ t.ctors)) ++ ((recs.find? t.name).getD {})
+  | .ctorInfo t => .ofList [t.induct]
+  | .recInfo t => t.rules.foldl (fun s r => (s.insert r.ctor) ++ exprRefs r.rhs)
+      (NameSet.ofList t.all)
+  | .quotInfo _ => .ofList [``Eq, ``Quot, ``Quot.mk, ``Quot.ind, ``Quot.lift]
+  | _ => {}
+
+def tags (recs : NameMap NameSet) (ci : ConstantInfo) : List (String × NameSet) :=
+  [("type", exprRefs ci.type), ("body", ((ci.value? (allowOpaque := true)).map exprRefs).getD {}),
+   ("structure", extra recs ci)]
+
+def nm (n : Name) : String := n.toString (escape := false)
+
+def checkMutation (kernel : Kernel.Environment) (n : Name) : IO Unit := do
+  let some (.thmInfo t) := kernel.find? n | throw (IO.userError s!"no control {n}")
+  let fresh := n ++ `test278
+  let t' := {t with name := fresh, all := [fresh]}
+  let checkDecl (t : TheoremVal) := kernel.addDeclCore 0 0 (.thmDecl t) (cancelTk? := none)
+  match checkDecl t' with
+  | .error _ => throw (IO.userError s!"original failed {n}")
+  | .ok _ => IO.println s!"VALID {n}"
+  match checkDecl {t' with type := .const ``False []} with
+  | .error (.declTypeMismatch ..) => IO.println s!"REJECTED {n} declTypeMismatch"
+  | .error _ => throw (IO.userError s!"unexpected failure {n}")
+  | .ok _ => throw (IO.userError s!"altered theorem accepted {n}")
+
+def forbidden (c : ConstantInfo) : Bool :=
+  c.isUnsafe || c.isPartial ||
+  (kind c == "axiom" && !([``propext,``Classical.choice,``Quot.sound].contains c.name)) ||
+  ["sorryAx","Lean.ofReduceBool","Lean.ofReduceNat","Lean.reduceBool","Lean.reduceNat"].contains (nm c.name)
+
+def identical : ConstantInfo → ConstantInfo → Bool
+  | .thmInfo a, .thmInfo b => a == b
+  | .defnInfo a, .defnInfo b => a == b
+  | .inductInfo a, .inductInfo b =>
+      a.toConstantVal == b.toConstantVal && a.ctors == b.ctors && a.all == b.all &&
+      a.numParams == b.numParams && a.numIndices == b.numIndices &&
+      a.numNested == b.numNested && a.isRec == b.isRec && a.isUnsafe == b.isUnsafe &&
+      a.isReflexive == b.isReflexive
+  | _, _ => false
+
+def closure (path : System.FilePath) : CoreM Unit := do
+  let env ← getEnv
+  let input ← IO.FS.readFile (path / "required.tsv")
+  let mut roots := #[]
+  for line in input.splitOn "\n" do
+    if line.isEmpty then continue
+    let [name, k, m, _] := line.splitOn "\t" | throwError "bad request"
+    let n := name.toName
+    let some c := env.find? n | throwError "missing declaration {n}"
+    let some i := env.getModuleIdxFor? n | throwError "missing module {n}"
+    let source := env.header.moduleNames[i]!
+    unless k == kind c && m == nm source do
+      throwError "wrong kind or module {n} got {kind c} {source}, expected {k} {m}"
+    roots := roots.push n
+  let ns := roots.toList
+  unless ns.length > 0 && ns.length == ns.eraseDups.length do throwError "bad root inventory"
+  let vertices ← IO.FS.Handle.mk (path / "nodes.tsv") .write
+  let relations ← IO.FS.Handle.mk (path / "edges.tsv") .write
+  -- Include every recursor belonging to a mutual or nested inductive.
+  let mut recs : NameMap NameSet := {}
+  for (_,ci) in env.constants do
+    if let .recInfo r := ci then
+      for base in r.all do
+        let group : NameSet := (recs.find? base).getD {}
+        recs := recs.insert base (group.insert r.name)
+  let mut queue := ns
+  let mut selected : Std.HashMap Name ConstantInfo := {}
+  let mut links := 0
+  while !queue.isEmpty do
+    let n := queue.head!
+    queue := queue.tail!
+    if selected.contains n then continue
+    let some c := env.find? n | throwError "unknown reference {n}"
+    if forbidden c then throwError "untrusted {n}"
+    let some i := env.getModuleIdxFor? n | throwError "no source {n}"
+    let m := env.header.moduleNames[i]!
+    vertices.putStrLn s!"{nm n}\t{kind c}\t{nm m}"
+    selected := selected.insert n c
+    for (role, children) in tags recs c do
+      for child in children do
+        relations.putStrLn s!"{nm n}\t{role}\t{nm child}"
+        queue := child :: queue
+        links := links + 1
+  vertices.flush
+  relations.flush
+  IO.println s!"GRAPH {ns.length} {selected.size} {links}"
+  -- No .olean environment is passed as prior knowledge to replay.
+  let checked ← (← mkEmptyEnvironment).toKernelEnv.replay selected
+  for (n, _) in selected do
+    if (checked.find? n).isNone then throwError "unreplayed dependency {n}"
+  for n in ns do
+    let some old := env.find? n | throwError "missing original {n}"
+    let some now := checked.find? n | throwError "lost {n}"
+    unless identical now old do throwError "rebuilt declaration differs {n}"
+    IO.println s!"CHECKED {nm n}"
+  for n in [``Erdos278.erdos_278.parts.i,``Erdos278.erdos_278_min,
+             ``Erdos278.sparse_maximum,``Erdos278.ray_maximum,
+             ``Frontier.Rays.basis,``Frontier.Tariff.iff_exact,
+             ``Erdos278.frequency_maximum,``Frontier.Frequency.join,
+             ``Frontier.Anchor.threshold,``Frontier.Abundant.correct,
+             ``Frontier.Scale.separation,
+             ``Erdos278.column_maximum,``Erdos278.column_witness,
+             ``Erdos278.column_bound,``Frontier.Peel.criterion,
+             ``Frontier.Peel.shortest,``Frontier.Peel.sharp,
+             ``Frontier.Range.ceiling,``Frontier.Range.optimal,
+             ``Frontier.Conflict.queries,``Frontier.Conflict.computed,
+             ``Frontier.Conflict.simultaneous,``Frontier.Conflict.strict_example,
+             ``Frontier.Conflict.trim_exact,``Frontier.Six.certificate,
+             ``Frontier.Six.common_price,``Frontier.Six.quantifiers,
+             ``Frontier.Six.family,
+             ``Erdos278.bag_maximum,``Erdos278.bag_witness,
+             ``Erdos278.bag_bound,``Frontier.Sieve.exact_lift,
+             ``Frontier.Sieve.stable,``Frontier.Sieve.bounded,
+             ``Frontier.Sieve.counted,``Frontier.Bags.available,
+             ``Frontier.Bags.repainted,``Frontier.Bags.sound,
+             ``Frontier.Bags.ordered,``Frontier.Bags.false_subtraction,
+             ``Frontier.Bags.Cycle.compared,``Frontier.Paths.possible,
+             ``Frontier.Paths.exact,``Frontier.Paths.interchangeable,
+             ``Frontier.Paths.answer,``Frontier.Paths.lower_exact,
+             ``Frontier.Paths.upper_order,``Frontier.Paths.Example.detour,
+             ``Frontier.Cuts.Model.round,``Frontier.Cuts.Model.solve,
+             ``Frontier.Cuts.reduction,``Frontier.Cuts.core] do
+    checkMutation checked n
+  IO.println s!"EMPTY REPLAY OK {ns.length} {selected.size} {links}"
+
+run_cmd Elab.Command.liftCoreM do
+  let some path ← IO.getEnv "GRAPH278" | throwError "missing GRAPH278"
+  closure path
+
+end LocalReplay278

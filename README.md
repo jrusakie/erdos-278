@@ -1,3 +1,19 @@
+# Erdős #278 · Maximum coverage by prescribed residue classes
+
+**Juan Rusakiewicz Serna** · [ORCID](https://orcid.org/0009-0005-3830-8689) · Independent Researcher, Spain
+
+Proposed revision for [review 6jgjjf](https://erdosproblemaday.com/submission/6jgjjf). The new proof gives a computable lower bound on uncovered points for every placement and returns residues attaining equality. It uses no distribution of values. Both questions are formalized in Lean.
+
+- [Start here with pages 1–3 of the short proof](revision/paper/Review.pdf)
+- [Single Lean proof](revision/demo/Proof278.lean) · [Minimal project ZIP](descargas/Erdos278-core.zip)
+- [Full paper](revision/paper/main.pdf) · [Proof and theorem guide](revision/README.md)
+- [Complete review ZIP](descargas/Erdos278-review.zip) · [SHA-256](descargas/SHA256SUMS) · [Reproduction instructions](revision/paquete/README.md)
+- [Human and AI contributions, sources and terms](revision/paquete/NOTICE)
+
+The two archives preserve the locally checked review draft, including its original draft labels. Verification was run locally. The older files and workflow outside these two new directories relate to the previous submission.
+
+---
+
 # Erdős problem 278 · Distribution and maximum of covered densities
 
 [Research draft (PDF)](278.pdf) · [LaTeX source](278.tex) · [Main Lean theorems](lean/Erdos278.lean) · [Verification runs](https://github.com/jrusakie/erdos-278/actions/workflows/lean.yml)
